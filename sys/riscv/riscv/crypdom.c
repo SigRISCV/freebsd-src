@@ -353,12 +353,24 @@ crypdom_copy_thread(struct thread *td, struct thread *td0)
 		memset(plain, 0, sizeof(plain));
 	}
 
-	/* Fresh thread keeps pc_sr & EN mode, clears GPR ShadowRegs, fresh PRNG */
+	/*
+	 * Fresh thread starts at its own entry point (not inside parent's
+	 * transient SWITCHS window): enable CrypDom if the process is a
+	 * CrypDom process, clear GPR ShadowRegs, allocate a fresh sp OID,
+	 * keep/ensure a valid pc_sr, and re-seed the PRNG.
+	 */
 	for (int i = 0; i < 16; i++)
 		plain[i] = 0;
-	if ((plain[17] & CDCSR_EN) != 0) {
+	if (td->td_proc != NULL && td->td_proc->p_crypdom_enabled != 0) {
+		plain[17] = CDCSR_EN;
 		plain[1] = (uint64_t)(CRYPDOM_SR_VALID |
 		    crypdom_sample_nonzero_oid());
+		if ((plain[16] & CRYPDOM_SR_VALID) == 0) {
+			plain[16] = (uint64_t)(CRYPDOM_SR_VALID |
+			    crypdom_sample_nonzero_oid());
+		}
+	} else {
+		plain[17] = 0;
 	}
 	plain[18] = 0; /* cd_exit_pc */
 	crypdom_seed_prng_words(&plain[19]);
