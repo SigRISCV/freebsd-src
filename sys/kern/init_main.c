@@ -67,6 +67,7 @@
 #include <sys/mount.h>
 #include <sys/mutex.h>
 #include <sys/proc.h>
+#include <sys/crypdom.h>
 #include <sys/racct.h>
 #include <sys/reboot.h>
 #include <sys/resourcevar.h>
@@ -597,6 +598,10 @@ proc0_init(void *dummy __unused)
 	PROC_LOCK(p);
 	thread_cow_get_proc(td, p);
 	PROC_UNLOCK(p);
+
+#ifdef CRYPDOM
+	crypdom_proc0_init(p, td);
+#endif
 
 	/* Initialize resource accounting structures. */
 	racct_create(&p->p_racct);

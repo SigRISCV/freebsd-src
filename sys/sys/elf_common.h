@@ -564,6 +564,7 @@ typedef struct {
 #define	PT_HISUNW	0x6fffffff
 #define	PT_HIOS		0x6fffffff	/* Last OS-specific. */
 #define	PT_LOPROC	0x70000000	/* First processor-specific type. */
+#define	PT_RISCV_CRYPDOM 0x70000010	/* CrypDom domain init header segment */
 #define	PT_ARM_ARCHEXT	0x70000000	/* ARM arch compat information. */
 #define	PT_ARM_EXIDX	0x70000001	/* ARM exception unwind tables. */
 #define	PT_MIPS_REGINFO		0x70000000	/* MIPS register usage info */
@@ -851,6 +852,7 @@ typedef struct {
 #define	NT_ARM_TLS	0x401	/* ARM TLS register */
 #define	NT_ARM_SVE	0x405	/* ARM SVE registers */
 #define	NT_ARM_ADDR_MASK	0x406	/* arm64 address mask (e.g. for TBI) */
+#define	NT_RISCV_CRYPDOM	0x902	/* RISC-V CrypDom ShadowReg regset */
 
 /* GNU note types. */
 #define	NT_GNU_ABI_TAG		1
@@ -1017,8 +1019,9 @@ typedef struct {
 #define	AT_CHERI_STATS	37	/* Reserved */
 #define	AT_HWCAP3	38	/* CPU feature flags 3. */
 #define	AT_HWCAP4	39	/* CPU feature flags 4. */
+#define	AT_CRYPDOM_HEADER 40	/* CrypDom header virtual address. */
 
-#define	AT_COUNT	40	/* Count of defined aux entry types. */
+#define	AT_COUNT	41	/* Count of defined aux entry types. */
 
 /*
  * Relocation types.

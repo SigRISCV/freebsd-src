@@ -36,6 +36,7 @@
 #include <sys/systm.h>
 #include <sys/limits.h>
 #include <sys/proc.h>
+#include <sys/crypdom.h>
 #include <sys/sf_buf.h>
 #include <sys/signal.h>
 #include <sys/unistd.h>
@@ -97,6 +98,9 @@ cpu_fork(struct thread *td1, struct proc *p2, struct thread *td2, int flags)
 
 	pcb2 = td2->td_pcb;
 	bcopy(td1->td_pcb, pcb2, sizeof(*pcb2));
+#ifdef CRYPDOM
+	crypdom_fork(td1, p2, td2);
+#endif
 
 	tf = td2->td_frame;
 	bcopy(td1->td_frame, tf, sizeof(*tf));
@@ -170,6 +174,9 @@ cpu_copy_thread(struct thread *td, struct thread *td0)
 
 	bcopy(td0->td_frame, td->td_frame, sizeof(struct trapframe));
 	bcopy(td0->td_pcb, td->td_pcb, sizeof(struct pcb));
+#ifdef CRYPDOM
+	crypdom_copy_thread(td, td0);
+#endif
 
 	td->td_pcb->pcb_s[0] = (uintptr_t)fork_return;
 	td->td_pcb->pcb_s[1] = (uintptr_t)td;

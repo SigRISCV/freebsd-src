@@ -70,6 +70,18 @@
 #endif
 
 /*
+ * CrypDom type/function qualifiers: no-ops when compiling without CrypDom.
+ */
+#if !defined(__CRYPDOM__)
+#ifndef __raw
+#define	__raw
+#endif
+#ifndef __rand
+#define	__rand
+#endif
+#endif
+
+/*
  * This code has been put in place to help reduce the addition of
  * compiler specific defines in FreeBSD code.  It helps to aid in
  * having a compiler-agnostic source tree.

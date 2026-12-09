@@ -37,6 +37,8 @@
 
 #ifndef LOCORE
 
+#include <sys/crypdom.h>
+
 struct trapframe;
 
 struct pcb {
@@ -51,6 +53,11 @@ struct pcb {
 #define	PCB_FP_STARTED	0x1
 #define	PCB_FP_USERMASK	0x1
 	vm_offset_t	pcb_onfault;	/* Copyinout fault handler */
+#ifdef CRYPDOM
+	uint64_t	pcb_crypdom_ctx_enc[CRYPDOM_CTX_WORDS];
+	uint64_t	pcb_crypdom_scratch;
+	uint32_t	pcb_crypdom_inited;
+#endif
 };
 
 #ifdef _KERNEL

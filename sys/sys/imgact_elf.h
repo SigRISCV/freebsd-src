@@ -66,6 +66,7 @@ typedef struct {
 	Elf_Size	flags;
 	Elf_Size	entry;
 	Elf_Word	hdr_eflags;		/* e_flags field from ehdr */
+	Elf_Addr	crypdom_header_addr;	/* PT_RISCV_CRYPDOM vaddr */
 } __ElfN(Auxargs);
 
 typedef struct {

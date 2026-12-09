@@ -209,6 +209,10 @@ ENTRY(cpu_throw)
 	mv	s0, a1
 	mv	a0, a1
 	call	_C_LABEL(pmap_activate_sw)
+#ifdef CRYPDOM
+	mv	a0, s0
+	call	_C_LABEL(crypdom_activate_sw)
+#endif
 	mv	a0, s0
 
 	/* Store the new curthread */
@@ -309,7 +313,11 @@ ENTRY(cpu_switch)
 	mv	s0, a0
 	mv	s1, a1
 	mv	s2, a2
-	mv	a0, a1
+#ifdef CRYPDOM
+	/* Save old thread's CrypDom state before releasing it */
+	call	_C_LABEL(crypdom_save_sw)
+#endif
+	mv	a0, s1
 	call	_C_LABEL(pmap_activate_sw)
 	mv	a1, s1
 
@@ -321,6 +329,12 @@ ENTRY(cpu_switch)
 1:
 	ld	t0, TD_LOCK(a1)
 	beq	t0, s2, 1b
+#endif
+#ifdef CRYPDOM
+	/* Activate new thread's CrypDom SKEY and ShadowReg/PRNG state */
+	mv	a0, s1
+	call	_C_LABEL(crypdom_activate_sw)
+	mv	a1, s1
 #endif
 	/*
 	 * Restore the saved context.

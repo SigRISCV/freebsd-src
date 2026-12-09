@@ -35,6 +35,8 @@
 
 #include <sys/param.h>
 #include <sys/systm.h>
+#include <sys/elf.h>
+#include <sys/crypdom.h>
 #include <sys/exec.h>
 #include <sys/imgact.h>
 #include <sys/kdb.h>
@@ -84,4 +86,37 @@ ptrace_clear_single_step(struct thread *td)
 	/* TODO; */
 	return (EOPNOTSUPP);
 }
+
+#ifdef CRYPDOM
+static bool
+get_riscv_crypdom(struct regset *rs __unused, struct thread *td, void *buf,
+    size_t *sizep)
+{
+	if (buf != NULL) {
+		KASSERT(*sizep == sizeof(struct riscv_crypdom_regset),
+		    ("%s: invalid size", __func__));
+		crypdom_get_regset(td, (struct riscv_crypdom_regset *)buf);
+	}
+	*sizep = sizeof(struct riscv_crypdom_regset);
+	return (true);
+}
+
+static bool
+set_riscv_crypdom(struct regset *rs __unused, struct thread *td, void *buf,
+    size_t size)
+{
+	if (size != sizeof(struct riscv_crypdom_regset))
+		return (false);
+	crypdom_set_regset(td, (const struct riscv_crypdom_regset *)buf);
+	return (true);
+}
+
+static struct regset regset_riscv_crypdom = {
+	.note = NT_RISCV_CRYPDOM,
+	.size = sizeof(struct riscv_crypdom_regset),
+	.get = get_riscv_crypdom,
+	.set = set_riscv_crypdom,
+};
+ELF_REGSET(regset_riscv_crypdom);
+#endif /* CRYPDOM */
 

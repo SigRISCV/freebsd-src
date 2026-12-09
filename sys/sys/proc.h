@@ -750,6 +750,10 @@ struct proc {
 	u_int		p_xexit;	/* (c) Exit code. */
 	u_int		p_xsig;		/* (c) Stop/kill sig. */
 	struct pgrp	*p_pgrp;	/* (c + e) Pointer to process group. */
+#ifdef CRYPDOM
+	uint64_t	p_crypdom_skey_enc[2];	/* MKEY-encrypted per-process key */
+	uint8_t		p_crypdom_enabled;	/* 1 if PT_RISCV_CRYPDOM active */
+#endif
 	struct knlist	*p_klist;	/* (c) Knotes attached to this proc. */
 	int		p_numthreads;	/* (c) Number of threads. */
 	struct mdproc	p_md;		/* Any machine-dependent fields. */

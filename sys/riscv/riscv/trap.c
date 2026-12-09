@@ -44,6 +44,7 @@
 #include <sys/lock.h>
 #include <sys/mutex.h>
 #include <sys/proc.h>
+#include <sys/crypdom.h>
 #include <sys/ptrace.h>
 #include <sys/syscall.h>
 #include <sys/sysent.h>
@@ -452,6 +453,13 @@ do_trap_user(struct trapframe *frame)
 		    exception);
 		userret(td, frame);
 		break;
+#ifdef CRYPDOM
+	case SCAUSE_CRYPDOM_FAULT:
+		call_trapsignal(td, SIGSEGV, SEGV_CRYPDOM,
+		    (void *)frame->tf_stval, exception);
+		userret(td, frame);
+		break;
+#endif
 	default:
 		dump_regs(frame);
 		panic("Unknown userland exception %#lx, trap value %#lx",

@@ -38,7 +38,8 @@ SRCS= \
 	map_object.c \
 	xmalloc.c \
 	debug.c \
-	libmap.c
+	libmap.c \
+	crypdom_loader.c
 MAN?=		rtld.1
 ACFLAGS+=	-DLOCORE
 CFLAGS+=	-Wall -DIN_RTLD -ffreestanding

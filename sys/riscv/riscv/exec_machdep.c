@@ -44,6 +44,7 @@
 #include <sys/lock.h>
 #include <sys/mutex.h>
 #include <sys/proc.h>
+#include <sys/crypdom.h>
 #include <sys/ptrace.h>
 #include <sys/reg.h>
 #include <sys/rwlock.h>
@@ -186,6 +187,9 @@ exec_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 	tf->tf_sepc = imgp->entry_addr;
 
 	pcb->pcb_fpflags &= ~PCB_FP_STARTED;
+#ifdef CRYPDOM
+	crypdom_exec_init(td, td->td_proc->p_crypdom_enabled != 0);
+#endif
 }
 
 /* Sanity check these are the same size, they will be memcpy'd to and from */
@@ -318,14 +322,42 @@ int
 sys_sigreturn(struct thread *td, struct sigreturn_args *uap)
 {
 	ucontext_t uc;
+#ifdef CRYPDOM
+	uint64_t crypdom_enc[CRYPDOM_SIGCTX_WORDS];
+	const char *enc_uaddr;
+#endif
 	int error;
 
 	if (copyin(uap->sigcntxp, &uc, sizeof(uc)))
 		return (EFAULT);
 
+#ifdef CRYPDOM
+	enc_uaddr = (const char *)uap->sigcntxp +
+	    (offsetof(struct sigframe, sf_crypdom_enc) -
+	     offsetof(struct sigframe, sf_uc));
+	if (copyin(enc_uaddr, crypdom_enc, sizeof(crypdom_enc))) {
+		if (td->td_proc->p_crypdom_enabled) {
+			PROC_LOCK(td->td_proc);
+			sigexit(td, SIGSEGV);
+		}
+		return (EFAULT);
+	}
+#endif
+
 	error = set_mcontext(td, &uc.uc_mcontext);
 	if (error != 0)
 		return (error);
+
+#ifdef CRYPDOM
+	error = crypdom_sigreturn(td, (uintptr_t)uap->sigcntxp, crypdom_enc);
+	if (error != 0) {
+		if (td->td_proc->p_crypdom_enabled) {
+			PROC_LOCK(td->td_proc);
+			sigexit(td, SIGSEGV);
+		}
+		return (EFAULT);
+	}
+#endif
 
 	/* Restore signal mask. */
 	kern_sigprocmask(td, SIG_SETMASK, &uc.uc_sigmask, NULL, 0);
@@ -380,6 +412,9 @@ sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)
 	frame.sf_uc.uc_stack = td->td_sigstk;
 	frame.sf_uc.uc_stack.ss_flags = (td->td_pflags & TDP_ALTSTACK) != 0 ?
 	    (onstack ? SS_ONSTACK : 0) : SS_DISABLE;
+#ifdef CRYPDOM
+	crypdom_sendsig(td, (uintptr_t)&fp->sf_uc, frame.sf_crypdom_enc);
+#endif
 	mtx_unlock(&psp->ps_mtx);
 	PROC_UNLOCK(td->td_proc);
 

@@ -61,6 +61,7 @@
 #include "libmap.h"
 #include "notes.h"
 #include "rtld.h"
+#include "crypdom_loader.h"
 #include "rtld_libc.h"
 #include "rtld_malloc.h"
 #include "rtld_paths.h"
@@ -1024,6 +1025,9 @@ _rtld(Elf_Addr *sp, func_ptr_type *exit_proc, Obj_Entry **objp)
 		ld_bind_now != NULL && *ld_bind_now != '\0', SYMLOOK_EARLY,
 		&lockstate) == -1)
 		rtld_die();
+
+	/* Initialize CrypDom global, .rodata, .got, and TLS domains */
+	crypdom_rtld_init(obj_main, aux_info);
 
 	rtld_exit_ptr = rtld_exit;
 	if (obj_main->crt_no_init)
@@ -6586,6 +6590,7 @@ static const struct auxfmt {
 	/* AT_CHERI_STATS */
 	AUXFMT(AT_HWCAP3, "%#lx"),
 	AUXFMT(AT_HWCAP4, "%#lx"),
+	AUXFMT(AT_CRYPDOM_HEADER, "%p"),
 
 };
 

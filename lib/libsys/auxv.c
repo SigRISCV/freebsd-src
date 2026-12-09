@@ -75,6 +75,7 @@ static void *ps_strings, *timekeep;
 static u_long hwcap, hwcap2, hwcap3, hwcap4;
 static void *fxrng_seed_version;
 static u_long usrstackbase, usrstacklim;
+static void *crypdom_header;
 
 #ifdef __powerpc__
 static int powerpc_new_auxv_format = 0;
@@ -171,6 +172,10 @@ init_aux(void)
 
 		case AT_USRSTACKLIM:
 			usrstacklim = aux->a_un.a_val;
+			break;
+
+		case AT_CRYPDOM_HEADER:
+			crypdom_header = aux->a_un.a_ptr;
 			break;
 #ifdef __powerpc__
 		/*
@@ -430,6 +435,16 @@ _elf_aux_info(int aux, void *buf, int buflen)
 		if (buflen == sizeof(u_long)) {
 			if (usrstacklim != 0) {
 				*(u_long *)buf = usrstacklim;
+				res = 0;
+			} else
+				res = ENOENT;
+		} else
+			res = EINVAL;
+		break;
+	case AT_CRYPDOM_HEADER:
+		if (buflen == sizeof(void *)) {
+			if (crypdom_header != NULL) {
+				*(void **)buf = crypdom_header;
 				res = 0;
 			} else
 				res = ENOENT;

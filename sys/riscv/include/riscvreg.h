@@ -56,6 +56,27 @@
 #define	SCAUSE_LOAD_GUEST_PAGE_FAULT	21
 #define	SCAUSE_VIRTUAL_INSTRUCTION	22
 #define	SCAUSE_STORE_GUEST_PAGE_FAULT	23
+#define	SCAUSE_CRYPDOM_FAULT		24
+
+/* CrypDom CSRs and bit definitions */
+#define	CSR_MKEYL			0x7f0
+#define	CSR_MKEYH			0x7f1
+#define	CSR_CD_GPR_SR_BASE		0x5d0
+#define	CSR_SKEYL			0x5f0
+#define	CSR_SKEYH			0x5f1
+#define	CSR_CD_PC_SR			0x5f2
+#define	CSR_CDCSR			0x5f3
+#define	CSR_CD_EXIT_PC			0x5f4
+#define	CSR_CD_PRNG0			0x5f5
+#define	CSR_CD_PRNG1			0x5f6
+#define	CSR_CD_PRNG2			0x5f7
+#define	CSR_CD_PRNG3			0x5f8
+
+#define	CRYPDOM_OID_BITS		25
+#define	CRYPDOM_SR_OID_MASK		((1U << CRYPDOM_OID_BITS) - 1)
+#define	CRYPDOM_SR_VALID		(1U << 25)
+#define	CRYPDOM_SR_MASK			(CRYPDOM_SR_VALID | CRYPDOM_SR_OID_MASK)
+#define	CDCSR_EN			(1ULL << 0)
 
 #define	SSTATUS_UIE			(1 << 0)
 #define	SSTATUS_SIE			(1 << 1)

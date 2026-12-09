@@ -61,12 +61,15 @@ struct trapframe {
 #define	TF_SIZE	(roundup2(sizeof(struct trapframe), STACKALIGNBYTES + 1))
 #endif
 
+#include <sys/crypdom.h>
+
 /*
  * Signal frame. Pushed onto user stack before calling sigcode.
  */
 struct sigframe {
 	siginfo_t	sf_si;	/* actual saved siginfo */
 	ucontext_t	sf_uc;	/* actual saved ucontext */
+	uint64_t	sf_crypdom_enc[CRYPDOM_SIGCTX_WORDS]; /* MKEY-encrypted CrypDom ctx + MAC */
 };
 
 #ifdef _KERNEL

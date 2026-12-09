@@ -1113,6 +1113,10 @@ __CONCAT(exec_, __elfN(imgact))(struct image_params *imgp)
 	struct sysentvec *sv;
 	u_long addr, baddr, entry, proghdr;
 	u_long maxalign, maxsalign, mapsz, maxv, maxv1, anon_loc;
+#ifdef CRYPDOM
+	u_long crypdom_hdr = 0;
+	bool crypdom_present = false;
+#endif
 	uint32_t fctl0;
 	int32_t osrel;
 	bool free_interp;
@@ -1231,6 +1235,12 @@ __CONCAT(exec_, __elfN(imgact))(struct image_params *imgp)
 		case PT_PHDR: 	/* Program header table info */
 			proghdr = phdr[i].p_vaddr;
 			break;
+#ifdef CRYPDOM
+		case PT_RISCV_CRYPDOM:
+			crypdom_hdr = phdr[i].p_vaddr;
+			crypdom_present = true;
+			break;
+#endif
 		}
 	}
 
@@ -1426,6 +1436,10 @@ __CONCAT(exec_, __elfN(imgact))(struct image_params *imgp)
 	elf_auxargs->flags = 0;
 	elf_auxargs->entry = entry;
 	elf_auxargs->hdr_eflags = hdr->e_flags;
+#ifdef CRYPDOM
+	elf_auxargs->crypdom_header_addr = crypdom_present ?
+	    (crypdom_hdr + imgp->et_dyn_addr) : 0;
+#endif
 
 	imgp->auxargs = elf_auxargs;
 	imgp->interpreted = 0;
@@ -1433,6 +1447,9 @@ __CONCAT(exec_, __elfN(imgact))(struct image_params *imgp)
 	imgp->proc->p_osrel = osrel;
 	imgp->proc->p_fctl0 = fctl0;
 	imgp->proc->p_elf_flags = hdr->e_flags;
+#ifdef CRYPDOM
+	imgp->proc->p_crypdom_enabled = crypdom_present ? 1 : 0;
+#endif
 
 ret:
 	ASSERT_VOP_LOCKED(imgp->vp, "skipped relock");
@@ -1520,6 +1537,10 @@ __elfN(freebsd_copyout_auxargs)(struct image_params *imgp, uintptr_t base)
 	AUXARGS_ENTRY(pos, AT_USRSTACKBASE, round_page(vmspace->vm_stacktop));
 	stacksz = imgp->proc->p_limit->pl_rlimit[RLIMIT_STACK].rlim_cur;
 	AUXARGS_ENTRY(pos, AT_USRSTACKLIM, stacksz);
+#ifdef CRYPDOM
+	if (args->crypdom_header_addr != 0)
+		AUXARGS_ENTRY(pos, AT_CRYPDOM_HEADER, args->crypdom_header_addr);
+#endif
 	AUXARGS_ENTRY(pos, AT_NULL, 0);
 
 	free(imgp->auxargs, M_TEMP);
